@@ -1,0 +1,10 @@
+const firebaseConfig = {
+    apiKey: "AIzaSyA3c9lHIzPIvUciUjp1U2sxoTuaahnXuHw",
+    authDomain: "themarketer-e5579.firebaseapp.com",
+    projectId: "themarketer-e5579",
+    storageBucket: "themarketer-e5579.appspot.com",
+    messagingSenderId: "125832801949",
+    appId: "1:125832801949:web:0b14cfa2fd7ace8064ae74"
+};
+
+firebase.initializeApp(firebaseConfig);

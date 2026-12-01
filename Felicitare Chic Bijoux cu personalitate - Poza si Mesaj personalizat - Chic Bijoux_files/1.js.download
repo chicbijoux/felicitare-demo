@@ -1,0 +1,203 @@
+(function(_window, _document, _history, _console) {
+  var callback_data = {
+    'endpoint': "https://event.2performant.com/attribution/v1/clicks",
+  };
+  
+  var create_secure_cookie = true;
+
+  var program_unique = "fec8438a9";
+  var remove_tp_query_params = false;
+
+  var params_info = {
+    'affiliate_unique':       {'param': "2pau",  'required': true },
+    'tool_type':              {'param': "2ptt",  'required': false},
+    'tool_unique':            {'param': "2ptu",  'required': false},
+    'redirect_params':        {'param': "2prp",  'required': false},
+    'direct_link_stats_tags': {'param': "2pdlst", 'required': false},
+  }
+
+  var click_check = function (url, data, success_handler) {
+    var invocation = new XMLHttpRequest();
+    var handler = function() {
+      if (invocation.readyState == 4) {
+        if (invocation.status == 201 || invocation.status == 200) {
+          success_handler(invocation);
+        }
+      }
+    }
+    if (invocation) {
+      invocation.open('POST', url, true);
+      invocation.onreadystatechange = handler;
+      invocation.setRequestHeader("Content-Type", "application/json");
+
+      invocation.send(JSON.stringify(data));
+    }
+  }
+
+  function get2PData(name) {
+    var cookies = document.cookie.split(';');
+
+    for (var i = 0; i < cookies.length; i++) {
+        var c = decodeURIComponent(cookies[i]).trim();
+        if (c.indexOf(name + '=') === 0) {
+            return c.substring(name.length + 1);
+        }
+    }
+
+    var localData = localStorage.getItem('local' + name);
+    if (localData) {
+        return localData;
+    }
+
+    var sessionData = sessionStorage.getItem('session' + name);
+    if (sessionData) {
+        return sessionData;
+    }
+
+    return false;
+  }
+
+  function tryParse(name) {
+    try {
+      var value = JSON.parse(name);
+      return Array.isArray(value) ? value : [];
+    } catch (_unused) {
+      return null;
+    }
+  }
+
+  var merge_entry = function(old_value, new_value) {
+    // update entry if it exists
+    var index = old_value.findIndex(function (e) { return e.affiliate === new_value.affiliate; });
+  
+    if (index !== -1) { // update entry
+      old_value[index] = new_value;
+    } else { // add new entry
+      old_value.push(new_value);
+    }
+  
+    // delete entry with minumum placed_at if there are more than 6 entries
+    if (old_value.length > 6) {
+      var minimum = old_value.reduce(function(prev, curr) { return (prev.placed_at < curr.placed_at ? prev : curr) });
+      old_value = old_value.filter(function(e) { return e.affiliate !== minimum.affiliate });
+    }
+  
+    return JSON.stringify(old_value);
+  } 
+
+  var save_to_storage = function(name, value) {
+    var storedData = JSON.stringify(value);
+    localStorage.setItem('local' + name, storedData);
+    sessionStorage.setItem('session' + name, storedData);
+  };
+
+  var save_info = function(_document, response) {
+    var name = response.cookie.name;
+    var expires_at = response.data.expires_at;
+    var domain = response.cookie.domain;
+    var value = response.cookie.value;
+
+    var new_entry = JSON.parse(value);
+    new_entry.placed_at = (new Date()).getTime();
+    var old_value = tryParse(get2PData(name));
+    var old_value = Array.isArray(old_value) ? old_value : [];
+    var new_cookie_value = merge_entry(old_value, new_entry);
+
+    var expires = new Date(expires_at * 1000).toUTCString()
+    var cookie_text = name + "=" + encodeURIComponent(new_cookie_value) + ";expires=" + expires + ";path=/;samesite=lax;" +
+      (create_secure_cookie ? "secure;" : '') + "domain=" + domain;
+    _document.cookie = cookie_text;
+
+    save_to_storage(name, JSON.parse(new_cookie_value));
+  }
+
+  var query_params = {
+    parse: function(query) {
+      var received_params = {}
+      var vars = query.substring(1).split('&');
+      for (var i = 0; i < vars.length; i++) {
+        var pair = vars[i].split('=');
+        var value = pair[1];
+        try {
+          value = decodeURIComponent(value);
+        } catch (e) {
+          // if decoding failed, keep the received value
+        }
+        received_params[pair[0]] = value;
+      }
+      return received_params;
+    },
+
+    remove_tp: function(_window, params_info) {
+      var url = new URL(_window.location);
+      for (var name in params_info) {
+        url.searchParams.delete(params_info[name].param)
+      }
+      return url.href;
+    },
+
+    // Return null if a required parameter is missing
+    get_tp: function(received_params, params_info) {
+      var params = {};
+      for (var key in params_info) {
+        var value = received_params[params_info[key].param];
+        if (value) {
+          params[key] = value;
+        } else if (params_info[key].required) {
+          return null;
+        }
+      };
+      return params;
+    }
+  }
+
+  var log = function() {
+    // make sure that logging does not crash
+    if (_console && _console.log) {
+      _console.log.apply(_console, arguments);
+    }
+  }
+
+  var in_iframe = (_window.top && _window.top.location.href != _window.location.href);
+  if (in_iframe) {
+    return;
+  }
+
+  var received_params = query_params.parse(_window.location.search);
+  var tp_params = query_params.get_tp(received_params, params_info);
+  var landing_page = _document.URL;
+
+  if (tp_params == null && _document.referrer) {
+      var referrer = _document.createElement('a');
+      referrer.href = _document.referrer;
+
+      received_params = query_params.parse(referrer.search);
+      tp_params = query_params.get_tp(received_params, params_info);
+      landing_page = _document.referrer;
+  }
+
+  if(tp_params == null) {
+      return;
+  }
+
+  var params = {
+    'referrer': _document.referrer,
+    'domain': _window.location.hostname,
+    'program_unique': program_unique,
+    'query_click_params': tp_params,
+    'landing_page': landing_page
+  }
+
+  click_check(callback_data.endpoint, params, function(invocation) {
+    var response = JSON.parse(invocation.responseText);
+    save_info(_document, response);
+
+    // TODO should we remove the parameters on error as well? (400? 500?)
+    if (remove_tp_query_params) {
+      if (_history && _history.replaceState) {
+        var new_url = query_params.remove_tp(_window, params_info);
+        _history.replaceState({}, '', new_url);
+      }
+    }
+  })
+})(window, document, history, console);

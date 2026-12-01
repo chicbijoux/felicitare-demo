@@ -1,0 +1,78 @@
+(() => {
+    'use strict';
+
+    const fsaEl = document.getElementById('fsa');
+    const productStatusEl = document.getElementById('product_status');
+    const quantityOptions = document.querySelectorAll('#product_quantity option');
+    const addedProductPicture = document.getElementById('addedProductPicture');
+    const mainPicture = document.getElementById('main_picture');
+    const addedProductColors = document.querySelectorAll('#added_product .culoare_adaugata');
+    const upsellProduct = document.querySelector('.upsell-product-addon');
+    const upsellCheckbox = upsellProduct?.querySelector('.upsell-product-addon-atc');
+    const upsellAddonEl = document.querySelector('.atc-extra-addon-upsell');
+
+    quantityOptions.forEach((el, index) => {
+        if (productStatusEl?.value == avanticart.product_status.end_of_line) {
+            if (index + 1 > fsaEl?.value) {
+                el.style.display = 'none';
+            }
+        }
+    });
+
+    if (addedProductPicture && mainPicture) {
+        addedProductPicture.setAttribute('src', mainPicture.getAttribute('src'));
+    }
+
+    addedProductColors.forEach(el => {
+        el.style.display = 'none';
+    });
+
+    const checkForSelectedVariation = () => {
+        const wrapper = document.querySelector('.first-attribute-wrapper');
+        if (!wrapper) return true;
+
+        const selectedRadio = document.querySelector('.attribute-radio:checked');
+        if (!selectedRadio) {
+            addError(wrapper);
+            scrollToMissingSelection?.classList.add('active');
+            scrollToMissingSelectionSticky?.classList.add('active');
+            return false;
+        }
+
+        return true;
+    };
+
+    const checkUpsellProductAddon = () => {
+        if (!upsellCheckbox) return;
+
+        upsellAddonEl.classList.remove('atc-extra-addon-upsell-visible');
+
+        if (upsellCheckbox.checked) {
+            try {
+                addProductAddon(upsellCheckbox);
+                upsellAddonEl.classList.add('atc-extra-addon-upsell-visible');
+            } catch (error) {
+                console.error('Error adding upsell product addon:', error);
+            }
+        }
+    };
+
+    const addToCart = () => {
+        if (!checkForSelectedVariation()) return false;
+
+        const productIdEl = document.getElementById('default_product_id');
+        const quantityEl = document.querySelector('.product_quantity');
+        const quantitySpan = document.querySelector('#added_product .cantitate_adaugata span');
+
+        const productId = productIdEl.value;
+        const quantity = quantityEl ? quantityEl.value : 1;
+
+        if (quantitySpan) quantitySpan.innerHTML = quantity;
+
+        ajaxAddProduct(productId, quantity);
+        checkUpsellProductAddon();
+    };
+
+    window.checkForSelectedVariation = checkForSelectedVariation;
+    window.addToCart = addToCart;
+})();
