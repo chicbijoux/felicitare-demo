@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Test: editor felicitare cu poză și mesaj</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Work+Sans:wght@400;600;700&display=swap">
+<style>
+  body{margin:0;background:#F3EEE3;font-family:'Work Sans',Arial,sans-serif;color:#333333;line-height:1.45}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  .note{background:#FFF4DB;color:#7A4B00;border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 16px}
+  h1{font-family:'Playfair Display',Georgia,serif;font-style:italic;color:#022849;font-size:26px;margin:0 0 4px}
+  .sub{margin:0 0 16px;font-size:15px}
+  .card{background:#ffffff;border-radius:12px;padding:16px;margin:0 0 16px}
+  .po-title{font-weight:600;color:#022849;margin:0 0 8px}
+  .po-required-sign{color:#B42318}
+  .pick{display:block;border:2px dashed #022849;border-radius:8px;padding:18px 12px;text-align:center;cursor:pointer;font-weight:600;color:#022849}
+  .pick input{position:absolute;width:1px;height:1px;opacity:0}
+  .pick:focus-within{outline:3px solid #FFBF3E;outline-offset:2px}
+  .preview{margin:12px 0 0;text-align:center}
+  .preview img{display:block;max-width:240px;width:100%;height:auto;margin:0 auto 10px;border:1px solid #E9E8E7;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .preview a,.uploaded-image-remove{display:inline-block;margin:4px 6px;font:inherit;font-size:14px;font-weight:600;color:#022849;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px 4px}
+  .msgs label{display:block;padding:10px 12px;border:1px solid #E9E8E7;border-radius:8px;margin:0 0 6px;cursor:pointer}
+  .msgs input{margin-right:8px;accent-color:#022849}
+  .product_option_comments{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #C9CDD3;border-radius:6px}
+  .atc{display:block;width:100%;border:0;border-radius:6px;background:#FFBF3E;color:#022849;font:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:14px;min-height:48px;cursor:pointer}
+  .atc-msg{margin:10px 0 0;font-size:14px}
+  .foot{font-size:13px;color:#666666;text-align:center;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="note"><strong>Pagină de test.</strong> Nu este magazinul și nu se face nicio comandă. Poza ta rămâne pe telefonul tău: nu se trimite nicăieri.</p>
+  <h1>Felicitare cu poză și mesaj</h1>
+  <p class="sub">Alege o poză, scrie mesajul și vezi cum va arăta felicitarea tipărită.</p>
+
+  <div class="card product_option_wrapper select_wrapper option_type_image selection-required">
+    <p class="po-title">Poza personală <sup class="po-required-sign">*</sup></p>
+    <input type="radio" class="product_option_value_id" name="poza-personala" value="1004" data-require_image="1" hidden>
+    <label class="pick">
+      <span class="pick-text">Apasă aici ca să alegi poza</span>
+      <input class="form-control product_option_image_upload ajax-upload" type="file" accept="image/*" data-upload-url="upload?product_id=7040">
+    </label>
+    <input type="hidden" class="product_option_image" value="">
+    <div class="preview" hidden>
+      <img alt="Felicitarea ta, așa cum se va tipări">
+      <a class="dl" download>Descarcă fișierul de tipar</a>
+      <button type="button" class="uploaded-image-remove">Șterge</button>
+    </div>
+  </div>
+
+  <div class="card product_option_wrapper select_wrapper option_type_dropdown selection-required">
+    <p class="po-title">Mesaj personalizat <sup class="po-required-sign">*</sup></p>
+    <div class="msgs">
+      <label for="m1007"><input type="radio" id="m1007" name="mesaj-personalizat" value="1007" data-product_option_value_name="La mulți ani!">La mulți ani!</label>
+      <label for="m1010"><input type="radio" id="m1010" name="mesaj-personalizat" value="1010" data-product_option_value_name="Te iubesc!">Te iubesc!</label>
+      <label for="m1013"><input type="radio" id="m1013" name="mesaj-personalizat" value="1013" data-product_option_value_name="Cea mai bună mamă!">Cea mai bună mamă!</label>
+      <label for="m1016"><input type="radio" id="m1016" name="mesaj-personalizat" value="1016" data-product_option_value_name="Ești soțul și tăticul perfect!">Ești soțul și tăticul perfect!</label>
+      <label for="m1019"><input type="radio" id="m1019" name="mesaj-personalizat" value="1019" data-product_option_value_name="Soră minunată, prietenă pe viață!">Soră minunată, prietenă pe viață!</label>
+      <label for="m1022"><input type="radio" id="m1022" name="mesaj-personalizat" value="1022" data-product_option_value_name="Ești mereu în inima mea, oriunde te-ai afla!">Ești mereu în inima mea, oriunde te-ai afla!</label>
+      <label for="m1025"><input type="radio" id="m1025" name="mesaj-personalizat" value="1025" data-product_option_value_name="Doresc propriul mesaj">Doresc propriul mesaj</label>
+      <label for="m1028"><input type="radio" id="m1028" name="mesaj-personalizat" value="1028" data-product_option_value_name="Nu doresc mesaj">Nu doresc mesaj</label>
+    </div>
+  </div>
+
+  <div class="card product_option_wrapper select_wrapper option_type_comment">
+    <p class="po-title"><label for="own">Adaugă propriul mesaj</label></p>
+    <input type="text" id="own" class="form-control product_option_comments" maxlength="255" placeholder="scrie textul dorit aici">
+  </div>
+
+  <div class="card">
+    <button type="button" class="atc">Adaugă în coș</button>
+    <p class="atc-msg" role="status" hidden></p>
+  </div>
+  <p class="foot">Chic Bijoux · pagină de test pentru editorul de felicitări</p>
+</div>
+
+<script>
+/* Stands in for the shop: takes the finished card the way the shop's uploader would, but keeps it
+   in this browser only (nothing is sent anywhere). */
+(function () {
+  var wrapper = document.querySelector('.option_type_image');
+  var input = wrapper.querySelector('.product_option_image_upload');
+  var hidden = wrapper.querySelector('.product_option_image');
+  var preview = wrapper.querySelector('.preview');
+  var pickText = wrapper.querySelector('.pick-text');
+  var atcMsg = document.querySelector('.atc-msg');
+  var url = '';
+  window.ajaxFileUpload = function () {};
+  function update() { document.dispatchEvent(new CustomEvent('optionSelectionUpdate', { bubbles: true })); }
+
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+    if (!file) { return; }
+    if (url) { URL.revokeObjectURL(url); }
+    url = URL.createObjectURL(file);
+    hidden.value = file.name;
+    preview.querySelector('img').src = url;
+    var dl = preview.querySelector('.dl');
+    dl.href = url;
+    dl.setAttribute('download', file.name);
+    preview.hidden = false;
+    pickText.textContent = 'Alege altă poză';
+    atcMsg.hidden = true;
+    update();
+  });
+  wrapper.querySelector('.uploaded-image-remove').addEventListener('click', function () {
+    hidden.value = '';
+    input.value = '';
+    preview.hidden = true;
+    pickText.textContent = 'Apasă aici ca să alegi poza';
+    update();
+  });
+  document.querySelectorAll('input[name="mesaj-personalizat"]').forEach(function (r) {
+    r.addEventListener('change', update);
+  });
+  document.querySelector('.atc').addEventListener('click', function () {
+    atcMsg.hidden = false;
+    atcMsg.textContent = hidden.value
+      ? 'Test reușit: în magazin, felicitarea ar intra acum în coș, cu fișierul de tipar atașat.'
+      : 'Alege mai întâi o poză și creează felicitarea.';
+  });
+})();
+</script>
+<script src="script-personalizat-felicitare-V1.js"></script>
+</body>
+</html>
