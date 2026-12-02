@@ -22,13 +22,16 @@
   /* Cele doua machete din Felicitare Design PRINT.ai: p = portret (104 x 154), l = peisaj (154 x 104).
      card [w, h], win [x, y, w, h], msg [x, y, w, h, full], logo [x, y, latime]. Valorile de mai sus si
      din LOGO sunt cele de portret; setLayout le schimba dupa orientarea pozei. */
-  /* Cea mai mare marime a textului, in mm (cea din macheta de print). Un mesaj scurt se scrie la
-     marimea asta; unul care nu incape se micsoreaza singur pana incape. */
-  var TEXT_MAX = 7.8;
+  /* Un mesaj scurt se scrie la marimea din macheta de print (max, mai jos); unul care nu incape se
+     micsoreaza singur pana incape. */
   var LAYOUTS = {
-    p: { card: [104, 154], win: [6, 6, 92, 112], msg: [6, 121.5, 78, 29, 92], min: 19.5, logo: [86, 137, 10] },
-    l: { card: [154, 104], win: [6, 6, 142, 68.5], msg: [6, 76.5, 128, 24, 142], min: 12.5, logo: [136.5, 88.4, 10.5] }
+    p: { card: [104, 154], win: [6, 6, 92, 112.9], msg: [6, 120.3, 78, 27.5, 92], min: 15.6, max: 7.76, logo: [86.72, 137.51, 11.32] },
+    l: { card: [154, 104], win: [6, 6, 142, 65.57], msg: [6, 74.5, 128, 24, 142], min: 8.97, max: 7.06, logo: [136.48, 88.35, 11.31] }
   };
+  /* Cu un mesaj scurt, felicitarea iese exact ca in Felicitare Design PRINT.ai (masurat din fisier):
+     portret: poza 6 - 130.8 mm, text de 7.76 mm cu liniile de baza la 139.94 si 147.71, sigla la
+     86.72 / 137.51, lata de 11.32; peisaj: poza 6 - 86.6 mm, text de 7.06 mm cu linia de baza la 96.59,
+     sigla la 136.48 / 88.35. max = marimea textului din fisier. */
   /* win si msg de mai sus sunt pentru cel mai lung mesaj: poza cea mai scunda, zona de text cea mai
      inalta. min = inaltimea zonei de text la un mesaj scurt (ca in macheta de print). La un mesaj scurt
      zona de text se strange spre min si poza creste in jos cu tot atat (functia flow). */
@@ -1308,7 +1311,8 @@
   /* Where line number index may sit, in mm. Lines above the logo use the whole width under the
      photo; lines level with the logo stop before it. Centred text is centred on the card. */
   function lineBox(rows, size) {
-    var beside = MSG.y + (rows + 1) * size * 1.3 > LOGO.y - 1;
+    /* Bottom of this row's letters: its baseline plus the tails of g, p, y. */
+    var beside = MSG.y + size + rows * size * lineHeight(size) + size * 0.25 > LOGO.y - 1;
     if (session.align === 'center') {
       var mid = MSG.x + MSG.full / 2;
       var half = beside ? MSG.x + MSG.w - mid : MSG.full / 2;
@@ -1378,12 +1382,18 @@
     LOGO.x = L.logo[0]; LOGO.y = L.logo[1]; LOGO.s = L.logo[2];
   }
 
-  /* Biggest size, from TEXT_MAX down, at which the whole message fits the message area: the text
+  /* Row spacing as a multiple of the text size. Large text is set tight, 1.0, as in the print
+     layout (7.76 mm text on 7.77 mm rows); small text needs air to stay readable, up to 1.3. */
+  function lineHeight(size) {
+    return 1.3 - 0.3 * Math.min(1, Math.max(0, (size - 4.5) / 2.5));
+  }
+
+  /* Biggest size, from the layout's max down, at which the whole message fits the message area: the text
      shrinks as the customer writes more. Paragraphs follow the customer's line breaks. */
   function layoutText(ctx, text, bm) {
     var paras = messageWords(ctx, text, bm);
     var space = refWidth(ctx, ' ', false);
-    var size = TEXT_MAX;
+    var size = (session.land ? LAYOUTS.l : LAYOUTS.p).max;
     var lines = [];
     /* rows = height used so far, in text rows; an empty row (space between paragraphs) is half a row. */
     var rows = 0;
@@ -1418,7 +1428,8 @@
         }
         push(line);
       }
-      if (rows * size * 1.3 <= MSG.h) { break; }
+      /* The last row's baseline must stay inside the text area. */
+      if (size + (rows - 1) * size * lineHeight(size) <= MSG.h) { break; }
     }
     return { size: Math.max(size, 1), lines: lines };
   }
@@ -1441,7 +1452,7 @@
     ctx.fillStyle = NAVY;
     for (var i = 0; i < lay.lines.length; i++) {
       var box = lineBox(lay.lines[i].u, lay.size);
-      var y = MSG.y + lay.size + lay.lines[i].u * lay.size * 1.3;
+      var y = MSG.y + lay.size + lay.lines[i].u * lay.size * lineHeight(lay.size);
       var lw = lay.lines[i].w * k;
       var x0 = align === 'center' ? box.x + (box.w - lw) / 2 : (align === 'right' ? box.x + box.w - lw : box.x);
       for (var s = 0; s < lay.lines[i].segs.length; s++) {
