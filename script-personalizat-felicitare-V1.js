@@ -64,7 +64,7 @@
       left: ' caractere rămase',
       cut: 'Mesajul a fost scurtat: încap cel mult {n} caractere.',
       dockBack: 'Înapoi la editare',
-      steps: ['1 Poza', '2 Mesajul', '3 Gata'],
+      steps: ['1 Poza', '2 Mesajul'],
       next1: 'Continuă: mesajul',
       next2: 'Gata',
       prev: 'Înapoi',
@@ -108,7 +108,7 @@
       left: ' karakter maradt',
       cut: 'Az üzenet le lett vágva: legfeljebb {n} karakter fér el.',
       dockBack: 'Vissza a szerkesztéshez',
-      steps: ['1 Fotó', '2 Üzenet', '3 Kész'],
+      steps: ['1 Fotó', '2 Üzenet'],
       next1: 'Tovább: üzenet',
       next2: 'Kész',
       prev: 'Vissza',
@@ -645,12 +645,12 @@
       if (!session || !session.wiz) { return; }
       step = n;
       session.step = n;
-      for (var i = 1; i <= 3; i++) {
+      for (var i = 1; i <= stepBtns.length; i++) {
         m.classList.toggle('cbfc-s' + i, i === n);
         if (i === n) { stepBtns[i - 1].setAttribute('aria-current', 'step'); } else { stepBtns[i - 1].removeAttribute('aria-current'); }
       }
-      cancel.textContent = n === 1 ? T.cancel : (n === 2 ? T.prev : T.change);
-      ok.textContent = n === 1 ? T.next1 : (n === 2 ? T.next2 : T.ok);
+      cancel.textContent = n === 1 ? T.cancel : T.prev;
+      ok.textContent = n === 1 ? T.next1 : T.next2;
       /* A computer has room for the message box under the card; a phone shows it on request. */
       m.classList.toggle('cbfc-boxon', n === 2 && window.innerWidth > 640);
       backBtn.textContent = T.editText;
@@ -757,7 +757,8 @@
       if (session && session.wiz && step > 1) { goStep(step - 1); } else { cancelEdit(); }
     });
     ok.addEventListener('click', function () {
-      if (session && session.wiz && step < 3) { goStep(step + 1); } else { confirmEdit(); }
+      /* "Gata", in the last step, finishes the card: it is built and handed to the shop. */
+      if (session && session.wiz && step < stepBtns.length) { goStep(step + 1); } else { confirmEdit(); }
     });
     msg.addEventListener('input', onMsgInput);
     center.addEventListener('click', function () {
@@ -1316,14 +1317,14 @@
   /* Where line number index may sit, in mm. Lines above the logo use the whole width under the
      photo; lines level with the logo stop before it. Centred text is centred on the card. */
   function lineBox(rows, size) {
-    /* Bottom of this row's letters: its baseline plus the tails of g, p, y. */
-    var beside = MSG.y + size + rows * size * lineHeight(size) + size * 0.25 > LOGO.y - 1;
+    /* Every row stops before the logo: the logo is centred on the height of the text block
+       (flow), so it can be level with any row. Centred text is centred on the card. */
     if (session.align === 'center') {
       var mid = MSG.x + MSG.full / 2;
-      var half = beside ? MSG.x + MSG.w - mid : MSG.full / 2;
+      var half = MSG.x + MSG.w - mid;
       return { x: mid - half, w: half * 2 };
     }
-    return { x: MSG.x, w: beside ? MSG.w : MSG.full };
+    return { x: MSG.x, w: MSG.w };
   }
 
   /* The bold marks that count: the whole message while "all bold" is on, else the marked words. */
@@ -1374,6 +1375,27 @@
     var moved = Math.abs(WIN.h - winH) > 0.01;
     WIN.h = winH;
     if (moved && session.img && session.st) { clamp(); }
+    /* The logo's middle is level with the middle of the text block: from the top of the capitals
+       of the first row (0.73 of the size above its baseline) to the baseline of the last row. It
+       stays clear of the photo and of the card's bottom edge. With no message it keeps its place
+       from the layout. */
+    LOGO.y = L.logo[1];
+    var lay2 = flowCache.lay;
+    if (lay2 && lay2.lines.length) {
+      var step2 = lay2.size * lineHeight(lay2.size);
+      var first = MSG.y + lay2.size + lay2.lines[0].u * step2;
+      var last = MSG.y + lay2.size + lay2.lines[lay2.lines.length - 1].u * step2;
+      var mid = (first - 0.73 * lay2.size + last) / 2;
+      var want = mid - LOGO.s / 2;
+      var minY = WIN.y + WIN.h + 1;
+      /* One large row: the logo would touch the photo. It stops 1 mm under the photo and the text
+         moves down by what is missing, so the two middles still meet. */
+      if (want < minY) {
+        MSG.y = MSG.y + (minY - want);
+        want = minY;
+      }
+      LOGO.y = Math.min(CARD.h - 4.3 - LOGO.s, want);
+    }
     return flowCache;
   }
 
