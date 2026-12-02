@@ -1416,7 +1416,9 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(sg.left, sg.top, CARD.w * sg.k, CARD.h * sg.k);
     ctx.restore();
-    drawCard(ctx, sg.left, sg.top, sg.k, { fade: true, placeholder: true });
+    /* The faint photo outside the frame helps while framing, but at rest it looks as if it will be
+       printed: it shows only while the photo is being dragged. */
+    drawCard(ctx, sg.left, sg.top, sg.k, { fade: Object.keys(pointers).length > 0, placeholder: true });
 
     if (!session.touched && (!session.wiz || session.step === 1)) {
       ctx.font = "600 13px 'Work Sans',Arial,sans-serif";
@@ -1509,6 +1511,7 @@
   function onUp(e) {
     delete pointers[e.pointerId];
     if (Object.keys(pointers).length < 2) { pinch = null; }
+    if (session) { draw(); }
     /* Two quick touches without moving: put the photo back as it was at the start. */
     var isTap = !!tap && e.type === 'pointerup' && Date.now() - tap.t < 300 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8;
     tap = null;
