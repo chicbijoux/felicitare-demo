@@ -26,9 +26,12 @@
      incape la marimea aleasa se micsoreaza singur pana incape. 7.8 = marimea din macheta de print. */
   var SIZES = { s: 4.5, m: 6, l: 7.8 };
   var LAYOUTS = {
-    p: { card: [104, 154], win: [6, 6, 92, 112], msg: [6, 121.5, 78, 27.5, 92], logo: [86, 137, 10] },
-    l: { card: [154, 104], win: [6, 6, 142, 80], msg: [6, 88, 128, 12.5, 142], logo: [136.5, 88.4, 10.5] }
+    p: { card: [104, 154], win: [6, 6, 92, 112], msg: [6, 121.5, 78, 29, 92], min: 19.5, logo: [86, 137, 10] },
+    l: { card: [154, 104], win: [6, 6, 142, 68.5], msg: [6, 76.5, 128, 24, 142], min: 12.5, logo: [136.5, 88.4, 10.5] }
   };
+  /* win si msg de mai sus sunt pentru cel mai lung mesaj: poza cea mai scunda, zona de text cea mai
+     inalta. min = inaltimea zonei de text la un mesaj scurt (ca in macheta de print). La un mesaj scurt
+     zona de text se strange spre min si poza creste in jos cu tot atat (functia flow). */
   /* Simbolul CB, din CB LOGO.ai (3 forme: C, B, punct), cutie 81.227 x 81.194 unitati. x, y, s = colt stanga-sus si latime in mm. */
   var LOGO = { x: 86, y: 137, s: 10, w: 81.227, color: '#172B4D', d: "M81.172 39.832 C81.002 38.584 80.397 37.423 79.47 36.561 C79.213 36.322 78.938 36.109 78.654 35.93 C78.209 35.647 77.724 35.43 77.208 35.284 C77.005 35.229 76.795 35.185 76.593 35.152 C75.86 35.028 75.02 35.065 74.237 35.278 C74.0 35.345 73.771 35.424 73.534 35.526 C73.242 35.652 72.962 35.804 72.674 35.994 C72.537 36.085 72.405 36.18 72.29 36.275 C71.851 36.616 71.47 37.025 71.16 37.484 C70.965 37.766 70.798 38.068 70.666 38.374 C70.355 39.072 70.198 39.82 70.198 40.595 C70.198 40.78 70.206 40.961 70.224 41.132 C70.248 41.38 70.284 41.602 70.332 41.804 C70.789 43.856 72.409 45.491 74.454 45.967 C74.858 46.064 75.28 46.113 75.713 46.113 C76.142 46.113 76.565 46.064 76.963 45.968 C79.229 45.444 80.927 43.537 81.19 41.234 C81.215 41.037 81.227 40.821 81.227 40.595 C81.227 40.335 81.208 40.076 81.172 39.832 Z M49.034 35.952 C47.596 37.085 45.648 37.66 43.247 37.66 L31.799 37.66 L31.799 24.877 L43.247 24.877 C45.654 24.877 47.6 25.449 49.034 26.578 C50.488 27.726 51.226 29.303 51.226 31.266 C51.226 33.228 50.488 34.806 49.034 35.952 Z M52.638 49.076 C52.638 51.237 51.83 52.973 50.238 54.237 C48.668 55.483 46.552 56.117 43.953 56.117 L31.799 56.117 L31.799 42.037 L43.953 42.037 C46.555 42.037 48.67 42.681 50.24 43.952 C51.83 45.235 52.638 46.959 52.638 49.076 Z M55.245 35.928 C56.264 34.418 56.781 32.689 56.781 30.793 C56.781 28.64 56.25 26.818 55.156 25.222 C54.071 23.644 52.547 22.4 50.627 21.524 C48.69 20.647 46.346 20.201 43.658 20.201 L26.187 20.201 L26.187 60.793 L44.422 60.793 C47.227 60.793 49.712 60.315 51.804 59.375 C53.881 58.439 55.502 57.088 56.622 55.359 C57.742 53.631 58.311 51.595 58.311 49.313 C58.311 47.121 57.686 45.265 56.402 43.639 C55.121 42.018 53.351 40.77 51.143 39.934 L50.522 39.695 L51.124 39.415 C52.836 38.619 54.222 37.446 55.245 35.928 Z M69.249 60.975 L75.712 60.975 C68.686 73.066 55.594 81.194 40.597 81.194 C25.601 81.194 12.509 73.066 5.482 60.975 C1.994 54.986 0.0 48.023 0.0 40.597 C0.0 33.191 1.982 26.252 5.451 20.276 C12.465 8.154 25.582 0.0 40.597 0.0 C55.613 0.0 68.73 8.154 75.744 20.276 L69.388 20.276 C63.026 11.249 52.511 5.356 40.629 5.356 C28.74 5.356 18.232 11.249 11.87 20.276 C7.831 26.006 5.457 32.988 5.457 40.528 C5.457 48.156 7.888 55.214 12.009 60.975 C18.39 69.888 28.829 75.7 40.629 75.7 C52.423 75.7 62.868 69.888 69.249 60.975 Z" };
   var NAVY = '#022849';
@@ -75,8 +78,8 @@
       align: 'Aliniere',
       alignNames: ['Stânga', 'Centru', 'Dreapta'],
       bold: 'Îngroșat',
-      boldBtn: 'Îngroașă cuvintele selectate',
-      boldHint: 'Selectează cuvinte în mesaj, apoi apasă butonul. Fără selecție, se aplică la tot textul. Apasă din nou ca să anulezi.',
+      boldLabel: 'Text',
+      boldHint: 'Mesajul este îngroșat. Ca să rămână îngroșată doar o parte, selecteaz-o în mesaj și apasă „Îngroșat”. Fără selecție, butonul pornește sau oprește îngroșarea pentru tot mesajul.',
       warn: 'Poza are o rezoluție mică pentru acest zoom și poate ieși neclară. Micșorează zoom-ul sau alege o poză mai clară.',
       zoom: 'Zoom',
       center: 'Centrează',
@@ -121,8 +124,8 @@
       align: 'Igazítás',
       alignNames: ['Balra', 'Középre', 'Jobbra'],
       bold: 'Félkövér',
-      boldBtn: 'Kijelölt szavak félkövérítése',
-      boldHint: 'Jelölj ki szavakat az üzenetben, majd nyomd meg a gombot. Kijelölés nélkül az egész szövegre érvényes. Újabb megnyomással visszavonhatod.',
+      boldLabel: 'Szöveg',
+      boldHint: 'Az üzenet félkövér. Ha csak egy részét szeretnéd kiemelni, jelöld ki az üzenetben, és nyomd meg a „Félkövér” gombot. Kijelölés nélkül a gomb az egész üzenet kiemelését kapcsolja be vagy ki.',
       warn: 'A fotó felbontása ehhez a nagyításhoz alacsony, ezért homályos lehet. Csökkentsd a nagyítást, vagy válassz élesebb fotót.',
       zoom: 'Nagyítás',
       center: 'Középre',
@@ -218,7 +221,11 @@
       Promise.all([document.fonts.load('italic 400 20px ' + FONT), document.fonts.load('italic 700 20px ' + FONT)]).catch(function () { return null; }) :
       Promise.resolve();
     /* A slow font may arrive after the first drawing: draw again. */
-    fontsReady.then(function () { setTimeout(draw, 300); });
+    fontsReady.then(function () {
+      /* Text measured before the font arrived has the wrong widths. */
+      flowCache = { key: null, h: 0, lay: null };
+      setTimeout(draw, 300);
+    });
   }
 
   /* ===== The shop's message option ===== */
@@ -329,7 +336,7 @@
 
   /* Export again with the stored framing and the new message, without opening the window. */
   function rebuild(input, done, text) {
-    session = { input: input, file: done.original, img: done.img, st: copySt(done.st), msg: text, bm: zeros(text.length), align: done.align, size: done.size, land: done.land, touched: true, hidden: true };
+    session = { input: input, file: done.original, img: done.img, st: copySt(done.st), msg: text, bm: zeros(text.length), align: done.align, size: done.size, boldAll: done.boldAll, land: done.land, touched: true, hidden: true };
     setLayout(done.land);
     var s = session;
     exportJpg(s, function (file) {
@@ -365,6 +372,7 @@
       "#cbfc-modal .cbfc-msg{display:block;box-sizing:border-box;position:relative;width:100%;min-height:96px;max-height:40vh;overflow-y:auto!important;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;cursor:text;background:#ffffff;font-weight:400;text-align:left;border:1px solid #C9CDD3;border-radius:6px;padding:10px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:16px;line-height:1.4;color:#022849}",
       "#cbfc-modal .cbfc-msg:focus{outline:2px solid #022849;outline-offset:1px}",
       "#cbfc-modal .cbfc-msg b,#cbfc-modal .cbfc-msg strong{font-weight:700!important}",
+      "#cbfc-modal .cbfc-msg.cbfc-allbold{font-weight:700}",
       "#cbfc-modal .cbfc-msg div,#cbfc-modal .cbfc-msg p{margin:0!important;padding:0!important}",
       "#cbfc-modal .cbfc-msg.cbfc-empty::before{content:attr(data-ph);position:absolute;left:10px;right:10px;top:10px;color:#6B7280;pointer-events:none}",
       "#cbfc-modal .cbfc-count.cbfc-cut{color:#7A4B00;font-weight:600;text-align:left;background:#FFF4DB;border-radius:6px;padding:6px 10px;font-size:13px}",
@@ -463,9 +471,13 @@
     side.insertBefore(fmtBtns[0].parentNode, side.firstChild);
     opts = opts.concat(fmtBtns);
     var brow = el('div', 'cbfc-opts');
-    brow.appendChild(el('span', 'cbfc-optl', T.bold));
-    var boldBtn = el('button', 'cbfc-opt', T.boldBtn);
+    brow.appendChild(el('span', 'cbfc-optl', T.boldLabel));
+    var boldBtn = el('button', 'cbfc-opt', T.bold);
     boldBtn.type = 'button';
+    /* Shown pressed while the whole message is bold. */
+    boldBtn.cbfcKey = 'boldAll';
+    boldBtn.cbfcVal = true;
+    opts.push(boldBtn);
     brow.appendChild(boldBtn);
     side.appendChild(brow);
     side.appendChild(el('p', 'cbfc-boldhint', T.boldHint));
@@ -494,6 +506,9 @@
     var dockBtns = optRow(dock, T.align, 'align', ['left', 'center', 'right'], T.alignNames, true);
     var dockBold = el('button', 'cbfc-opt', T.bold);
     dockBold.type = 'button';
+    dockBold.cbfcKey = 'boldAll';
+    dockBold.cbfcVal = true;
+    opts.push(dockBold);
     dockBold.addEventListener('click', toggleBold);
     dockBtns[0].parentNode.appendChild(dockBold);
     opts = opts.concat(dockBtns);
@@ -835,6 +850,7 @@
   }
 
   function syncOpts() {
+    ui.msg.classList.toggle('cbfc-allbold', !!session.boldAll);
     for (var i = 0; i < ui.opts.length; i++) {
       ui.opts[i].setAttribute('aria-pressed', String(session[ui.opts[i].cbfcKey] === ui.opts[i].cbfcVal));
     }
@@ -941,17 +957,30 @@
     if (!session) { return; }
     var sel = window.getSelection();
     var inside = sel.rangeCount && ui.msg.contains(sel.anchorNode) && ui.msg.contains(sel.focusNode);
-    var all = !inside || sel.isCollapsed;
-    if (all) {
-      ui.msg.focus();
-      var r = document.createRange();
-      r.selectNodeContents(ui.msg);
-      sel.removeAllRanges();
-      sel.addRange(r);
+    if (inside && !sel.isCollapsed) {
+      /* Words are selected. While the whole message is bold, only they stay bold; after that the
+         button turns bold on or off for the selected words. */
+      if (session.boldAll) {
+        session.boldAll = false;
+        ui.msg.classList.remove('cbfc-allbold');
+      }
+      try { document.execCommand('styleWithCSS', false, false); } catch (err) { inside = true; }
+      document.execCommand('bold', false, null);
+    } else {
+      /* Nothing selected: the whole message bold, or none of it. */
+      session.boldAll = !session.boldAll;
+      session.bm = zeros(session.msg.length);
+      var focused = document.activeElement === ui.msg;
+      writeEditor(session.msg, session.bm);
+      if (focused) {
+        var r = document.createRange();
+        r.selectNodeContents(ui.msg);
+        r.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
     }
-    try { document.execCommand('styleWithCSS', false, false); } catch (err) { all = all; }
-    document.execCommand('bold', false, null);
-    if (all) { sel.collapseToEnd(); }
+    syncOpts();
     onMsgInput();
   }
 
@@ -987,6 +1016,8 @@
       touched: !!st,
       align: look ? look.align : 'left',
       size: look ? look.size : 'l',
+      /* The whole message is bold unless the customer changes it, as on the printed samples. */
+      boldAll: look ? !!look.boldAll : true,
       /* A photo wider than tall gets the landscape card. */
       land: look ? !!look.land : img.w > img.h,
       /* The shop's field is one line: when it still holds the same words, keep the card's own text
@@ -1079,7 +1110,7 @@
     ui.ok2.disabled = true;
     ui.ok2.textContent = T.busy;
     exportJpg(s, function (file) {
-      s.input.cbfcDone = { original: s.file, img: s.img, st: copySt(s.st), msg: s.msg, bm: s.bm, align: s.align, size: s.size, land: s.land, file: file };
+      s.input.cbfcDone = { original: s.file, img: s.img, st: copySt(s.st), msg: s.msg, bm: s.bm, align: s.align, size: s.size, boldAll: s.boldAll, land: s.land, file: file };
       close();
       writeShopMessage(s.msg);
       passToShop(s.input, file);
@@ -1300,6 +1331,57 @@
     return { x: MSG.x, w: beside ? MSG.w : MSG.full };
   }
 
+  /* The bold marks that count: the whole message while "all bold" is on, else the marked words. */
+  function boldMarks() {
+    var n = (session.msg || '').length;
+    if (!session.boldAll) { return session.bm || zeros(n); }
+    var a = [];
+    for (var i = 0; i < n; i++) { a.push(1); }
+    return a;
+  }
+
+  /* Fits the text area to the message and gives the rest to the photo. The text gets the size it
+     would have in the tallest text area; then the area is made as low as that size allows (not
+     lower than the layout's min), and the photo is extended down to it. Returns {lay}: the lines to
+     draw, or null for an empty message. Cached: it runs on every redraw. */
+  var flowCache = { key: null, h: 0, lay: null };
+  var flowCtx = null;
+  function flow() {
+    var L = session.land ? LAYOUTS.l : LAYOUTS.p;
+    var text = session.msg || '';
+    var bm = boldMarks();
+    var key = [session.land, session.align, session.size, text, bm.join('')].join('|');
+    var bottom = L.msg[1] + L.msg[3];
+    var setH = function (v) { MSG.h = v; MSG.y = bottom - v; };
+    if (flowCache.key !== key) {
+      var h = L.min;
+      var lay = null;
+      if (text.trim()) {
+        if (!flowCtx) { flowCtx = document.createElement('canvas').getContext('2d'); }
+        setH(L.msg[3]);
+        var best = layoutText(flowCtx, text, bm).size;
+        for (; h < L.msg[3]; h = h + 0.5) {
+          setH(h);
+          lay = layoutText(flowCtx, text, bm);
+          if (lay.size > best - 0.05) { break; }
+        }
+        if (h >= L.msg[3]) {
+          h = L.msg[3];
+          setH(h);
+          lay = layoutText(flowCtx, text, bm);
+        }
+      }
+      flowCache = { key: key, h: h, lay: lay };
+    }
+    setH(flowCache.h);
+    /* The photo ends the same distance above the text as in the layout. */
+    var winH = MSG.y - (L.msg[1] - L.win[1] - L.win[3]) - L.win[1];
+    var moved = Math.abs(WIN.h - winH) > 0.01;
+    WIN.h = winH;
+    if (moved && session.img && session.st) { clamp(); }
+    return flowCache;
+  }
+
   /* Card layout for the photo's orientation: true = landscape. Changes the layout values in place,
      so everything that draws or exports follows. */
   function setLayout(land) {
@@ -1367,7 +1449,7 @@
       ctx.fillText(session.wiz ? T.tapHere : T.msgEmpty, align === 'center' ? pb.x + pb.w / 2 : (align === 'right' ? pb.x + pb.w : pb.x), MSG.y + 4.2);
       return;
     }
-    var lay = layoutText(ctx, text, session.bm || []);
+    var lay = flow().lay;
     var k = lay.size / REF;
     ctx.textAlign = 'left';
     ctx.fillStyle = NAVY;
@@ -1399,6 +1481,7 @@
   /* The whole card at k pixels per mm, from (left, top). fade = photo outside the window, shown only
      while framing. */
   function drawCard(ctx, left, top, k, opts) {
+    flow();
     ctx.save();
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(left, top, CARD.w * k, CARD.h * k);
@@ -1467,6 +1550,7 @@
 
   function draw() {
     if (!session || session.hidden) { return; }
+    flow();
     var sg = stageGeometry();
     var ctx = ui.stage.getContext('2d');
     ctx.setTransform(sg.g.dpr, 0, 0, sg.g.dpr, 0, 0);
@@ -1594,6 +1678,7 @@
      real size (104 x 154 mm). */
   function exportJpg(s, done) {
     fontsReady.then(function () {
+      flow();
       var k = DPI / 25.4;
       var W = Math.round(CARD.w * k);
       var H = Math.round(CARD.h * k);
