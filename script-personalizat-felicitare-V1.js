@@ -1444,11 +1444,13 @@
     ctx.textBaseline = 'alphabetic';
     if (!text.trim()) {
       if (!placeholder) { return; }
-      ctx.textAlign = align;
-      ctx.fillStyle = 'rgba(2,40,73,.35)';
-      ctx.font = fontFor(4.2, false);
-      var pb = lineBox(0, 4.2);
-      ctx.fillText(session.wiz ? T.tapHere : T.msgEmpty, align === 'center' ? pb.x + pb.w / 2 : (align === 'right' ? pb.x + pb.w : pb.x), MSG.y + 4.2);
+      /* The invitation to write: solid navy, bold, in the middle of the free part of the text
+         area (left of the logo), so it reads as a button and not as faint printed text. */
+      var ph = Math.min(5.2, MSG.h * 0.55);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = NAVY;
+      ctx.font = fontFor(ph, true);
+      ctx.fillText(session.wiz ? T.tapHere : T.msgEmpty, MSG.x + MSG.w / 2, MSG.y + MSG.h / 2 + ph * 0.35);
       return;
     }
     var lay = flow().lay;
@@ -1501,16 +1503,22 @@
     ctx.save();
     ctx.translate(left, top);
     ctx.scale(k, k);
-    drawMessage(ctx, session.msg || '', opts.placeholder);
-    /* Phones, on screen only: a dashed frame shows where the message goes, while it is empty and
-       while it is being written. */
-    if (opts.placeholder && session.wiz && (session.step === 2 || !(session.msg || '').trim())) {
-      ctx.setLineDash([1.6, 1.2]);
-      ctx.lineWidth = 0.3;
-      ctx.strokeStyle = 'rgba(2,40,73,.5)';
+    /* On screen only: a dashed frame shows where the message goes. While the message is empty the
+       frame is filled with the brand yellow and drawn heavier, so it cannot be missed; while the
+       message is being written it stays as a thin outline. */
+    var empty = !(session.msg || '').trim();
+    if (opts.placeholder && session.wiz && (session.step === 2 || empty)) {
+      if (empty) {
+        ctx.fillStyle = 'rgba(255,191,62,.28)';
+        ctx.fillRect(MSG.x - 1.5, MSG.y - 1.5, MSG.full + 3, MSG.h + 3);
+      }
+      ctx.setLineDash(empty ? [2.4, 1.4] : [1.6, 1.2]);
+      ctx.lineWidth = empty ? 0.6 : 0.3;
+      ctx.strokeStyle = empty ? NAVY : 'rgba(2,40,73,.5)';
       ctx.strokeRect(MSG.x - 1.5, MSG.y - 1.5, MSG.full + 3, MSG.h + 3);
       ctx.setLineDash([]);
     }
+    drawMessage(ctx, session.msg || '', opts.placeholder);
     drawLogo(ctx);
     ctx.restore();
   }
