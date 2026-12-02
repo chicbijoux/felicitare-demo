@@ -22,9 +22,9 @@
   /* Cele doua machete din Felicitare Design PRINT.ai: p = portret (104 x 154), l = peisaj (154 x 104).
      card [w, h], win [x, y, w, h], msg [x, y, w, h, full], logo [x, y, latime]. Valorile de mai sus si
      din LOGO sunt cele de portret; setLayout le schimba dupa orientarea pozei. */
-  /* Marimea textului aleasa de client, in mm: cea mai mare la care se scrie mesajul. Un mesaj care nu
-     incape la marimea aleasa se micsoreaza singur pana incape. 7.8 = marimea din macheta de print. */
-  var SIZES = { s: 4.5, m: 6, l: 7.8 };
+  /* Cea mai mare marime a textului, in mm (cea din macheta de print). Un mesaj scurt se scrie la
+     marimea asta; unul care nu incape se micsoreaza singur pana incape. */
+  var TEXT_MAX = 7.8;
   var LAYOUTS = {
     p: { card: [104, 154], win: [6, 6, 92, 112], msg: [6, 121.5, 78, 29, 92], min: 19.5, logo: [86, 137, 10] },
     l: { card: [154, 104], win: [6, 6, 142, 68.5], msg: [6, 76.5, 128, 24, 142], min: 12.5, logo: [136.5, 88.4, 10.5] }
@@ -73,8 +73,6 @@
       see: 'Vezi pe felicitare',
       format: 'Format',
       formatNames: ['Portret', 'Peisaj'],
-      size: 'Mărime',
-      sizeNames: ['Mic', 'Mediu', 'Mare'],
       align: 'Aliniere',
       alignNames: ['Stânga', 'Centru', 'Dreapta'],
       bold: 'Îngroșat',
@@ -119,8 +117,6 @@
       see: 'Megnézem a képeslapon',
       format: 'Formátum',
       formatNames: ['Álló', 'Fekvő'],
-      size: 'Méret',
-      sizeNames: ['Kicsi', 'Közepes', 'Nagy'],
       align: 'Igazítás',
       alignNames: ['Balra', 'Középre', 'Jobbra'],
       bold: 'Félkövér',
@@ -336,7 +332,7 @@
 
   /* Export again with the stored framing and the new message, without opening the window. */
   function rebuild(input, done, text) {
-    session = { input: input, file: done.original, img: done.img, st: copySt(done.st), msg: text, bm: zeros(text.length), align: done.align, size: done.size, boldAll: done.boldAll, land: done.land, touched: true, hidden: true };
+    session = { input: input, file: done.original, img: done.img, st: copySt(done.st), msg: text, bm: zeros(text.length), align: done.align, boldAll: done.boldAll, land: done.land, touched: true, hidden: true };
     setLayout(done.land);
     var s = session;
     exportJpg(s, function (file) {
@@ -464,7 +460,6 @@
     side.appendChild(msg);
     side.appendChild(count);
     var opts = optRow(side, T.align, 'align', ['left', 'center', 'right'], T.alignNames);
-    opts = opts.concat(optRow(side, T.size, 'size', ['s', 'm', 'l'], T.sizeNames));
     /* Card format: set from the photo when it is chosen; the customer can switch it here. */
     var fmtBtns = optRow(side, T.format, 'land', [false, true], T.formatNames);
     fmtBtns[0].parentNode.classList.add('cbfc-fmt');
@@ -518,14 +513,6 @@
     var backBtn = el('button', 'cbfc-opt cbfc-back', T.dockBack);
     backBtn.type = 'button';
     dock.appendChild(backBtn);
-    /* Text size, on the same line as the link above when the phone is wide enough. */
-    var dockSize = optRow(dock, T.size, 'size', ['s', 'm', 'l'], T.sizeNames, true);
-    dock.insertBefore(dockSize[0].parentNode, backBtn);
-    opts = opts.concat(dockSize);
-    dockSize.forEach(function (b) {
-      b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
-      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    });
     var goBack = function () {
       if (m.classList.contains('cbfc-wiz')) {
         /* Step 2: show or hide the message box under the card (to move the cursor, select words). */
@@ -1015,7 +1002,6 @@
       img: img,
       touched: !!st,
       align: look ? look.align : 'left',
-      size: look ? look.size : 'l',
       /* The whole message is bold unless the customer changes it, as on the printed samples. */
       boldAll: look ? !!look.boldAll : true,
       /* A photo wider than tall gets the landscape card. */
@@ -1110,7 +1096,7 @@
     ui.ok2.disabled = true;
     ui.ok2.textContent = T.busy;
     exportJpg(s, function (file) {
-      s.input.cbfcDone = { original: s.file, img: s.img, st: copySt(s.st), msg: s.msg, bm: s.bm, align: s.align, size: s.size, boldAll: s.boldAll, land: s.land, file: file };
+      s.input.cbfcDone = { original: s.file, img: s.img, st: copySt(s.st), msg: s.msg, bm: s.bm, align: s.align, boldAll: s.boldAll, land: s.land, file: file };
       close();
       writeShopMessage(s.msg);
       passToShop(s.input, file);
@@ -1350,7 +1336,7 @@
     var L = session.land ? LAYOUTS.l : LAYOUTS.p;
     var text = session.msg || '';
     var bm = boldMarks();
-    var key = [session.land, session.align, session.size, text, bm.join('')].join('|');
+    var key = [session.land, session.align, text, bm.join('')].join('|');
     var bottom = L.msg[1] + L.msg[3];
     var setH = function (v) { MSG.h = v; MSG.y = bottom - v; };
     if (flowCache.key !== key) {
@@ -1392,12 +1378,12 @@
     LOGO.x = L.logo[0]; LOGO.y = L.logo[1]; LOGO.s = L.logo[2];
   }
 
-  /* Biggest size, from the one the customer chose (SIZES) down, at which the whole message fits the message area: the text
+  /* Biggest size, from TEXT_MAX down, at which the whole message fits the message area: the text
      shrinks as the customer writes more. Paragraphs follow the customer's line breaks. */
   function layoutText(ctx, text, bm) {
     var paras = messageWords(ctx, text, bm);
     var space = refWidth(ctx, ' ', false);
-    var size = SIZES[session.size] || SIZES.l;
+    var size = TEXT_MAX;
     var lines = [];
     /* rows = height used so far, in text rows; an empty row (space between paragraphs) is half a row. */
     var rows = 0;
