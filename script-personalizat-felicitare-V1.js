@@ -17,7 +17,15 @@
   /* Machetare in mm, pe felicitarea cu bleed (104 x 154). */
   var CARD = { w: 104, h: 154 };
   var WIN = { x: 6, y: 6, w: 92, h: 112 };
-  var MSG = { x: 6, y: 121.5, w: 78, h: 27.5 };
+  /* MSG: w = latimea randurilor din dreptul siglei, full = latimea randurilor de deasupra siglei. */
+  var MSG = { x: 6, y: 121.5, w: 78, h: 27.5, full: 92 };
+  /* Cele doua machete din Felicitare Design PRINT.ai: p = portret (104 x 154), l = peisaj (154 x 104).
+     card [w, h], win [x, y, w, h], msg [x, y, w, h, full], logo [x, y, latime]. Valorile de mai sus si
+     din LOGO sunt cele de portret; setLayout le schimba dupa orientarea pozei. */
+  var LAYOUTS = {
+    p: { card: [104, 154], win: [6, 6, 92, 112], msg: [6, 121.5, 78, 27.5, 92], logo: [86, 137, 10] },
+    l: { card: [154, 104], win: [6, 6, 142, 80], msg: [6, 88, 128, 12.5, 142], logo: [136.5, 88.4, 10.5] }
+  };
   /* Simbolul CB, din CB LOGO.ai (3 forme: C, B, punct), cutie 81.227 x 81.194 unitati. x, y, s = colt stanga-sus si latime in mm. */
   var LOGO = { x: 86, y: 137, s: 10, w: 81.227, color: '#172B4D', d: "M81.172 39.832 C81.002 38.584 80.397 37.423 79.47 36.561 C79.213 36.322 78.938 36.109 78.654 35.93 C78.209 35.647 77.724 35.43 77.208 35.284 C77.005 35.229 76.795 35.185 76.593 35.152 C75.86 35.028 75.02 35.065 74.237 35.278 C74.0 35.345 73.771 35.424 73.534 35.526 C73.242 35.652 72.962 35.804 72.674 35.994 C72.537 36.085 72.405 36.18 72.29 36.275 C71.851 36.616 71.47 37.025 71.16 37.484 C70.965 37.766 70.798 38.068 70.666 38.374 C70.355 39.072 70.198 39.82 70.198 40.595 C70.198 40.78 70.206 40.961 70.224 41.132 C70.248 41.38 70.284 41.602 70.332 41.804 C70.789 43.856 72.409 45.491 74.454 45.967 C74.858 46.064 75.28 46.113 75.713 46.113 C76.142 46.113 76.565 46.064 76.963 45.968 C79.229 45.444 80.927 43.537 81.19 41.234 C81.215 41.037 81.227 40.821 81.227 40.595 C81.227 40.335 81.208 40.076 81.172 39.832 Z M49.034 35.952 C47.596 37.085 45.648 37.66 43.247 37.66 L31.799 37.66 L31.799 24.877 L43.247 24.877 C45.654 24.877 47.6 25.449 49.034 26.578 C50.488 27.726 51.226 29.303 51.226 31.266 C51.226 33.228 50.488 34.806 49.034 35.952 Z M52.638 49.076 C52.638 51.237 51.83 52.973 50.238 54.237 C48.668 55.483 46.552 56.117 43.953 56.117 L31.799 56.117 L31.799 42.037 L43.953 42.037 C46.555 42.037 48.67 42.681 50.24 43.952 C51.83 45.235 52.638 46.959 52.638 49.076 Z M55.245 35.928 C56.264 34.418 56.781 32.689 56.781 30.793 C56.781 28.64 56.25 26.818 55.156 25.222 C54.071 23.644 52.547 22.4 50.627 21.524 C48.69 20.647 46.346 20.201 43.658 20.201 L26.187 20.201 L26.187 60.793 L44.422 60.793 C47.227 60.793 49.712 60.315 51.804 59.375 C53.881 58.439 55.502 57.088 56.622 55.359 C57.742 53.631 58.311 51.595 58.311 49.313 C58.311 47.121 57.686 45.265 56.402 43.639 C55.121 42.018 53.351 40.77 51.143 39.934 L50.522 39.695 L51.124 39.415 C52.836 38.619 54.222 37.446 55.245 35.928 Z M69.249 60.975 L75.712 60.975 C68.686 73.066 55.594 81.194 40.597 81.194 C25.601 81.194 12.509 73.066 5.482 60.975 C1.994 54.986 0.0 48.023 0.0 40.597 C0.0 33.191 1.982 26.252 5.451 20.276 C12.465 8.154 25.582 0.0 40.597 0.0 C55.613 0.0 68.73 8.154 75.744 20.276 L69.388 20.276 C63.026 11.249 52.511 5.356 40.629 5.356 C28.74 5.356 18.232 11.249 11.87 20.276 C7.831 26.006 5.457 32.988 5.457 40.528 C5.457 48.156 7.888 55.214 12.009 60.975 C18.39 69.888 28.829 75.7 40.629 75.7 C52.423 75.7 62.868 69.888 69.249 60.975 Z" };
   var NAVY = '#022849';
@@ -57,6 +65,8 @@
       tapHere: 'Atinge aici ca să scrii',
       gest: 'Mută poza cu un deget. Mărește și rotește cu două degete. Atinge de două ori ca să o reașezi.',
       see: 'Vezi pe felicitare',
+      format: 'Format',
+      formatNames: ['Portret', 'Peisaj'],
       align: 'Aliniere',
       alignNames: ['Stânga', 'Centru', 'Dreapta'],
       bold: 'Îngroșat',
@@ -99,6 +109,8 @@
       tapHere: 'Érintsd meg, és írj',
       gest: 'Egy ujjal mozgasd a fotót. Két ujjal nagyíthatsz és forgathatsz. Dupla érintéssel visszaállítod.',
       see: 'Megnézem a képeslapon',
+      format: 'Formátum',
+      formatNames: ['Álló', 'Fekvő'],
       align: 'Igazítás',
       alignNames: ['Balra', 'Középre', 'Jobbra'],
       bold: 'Félkövér',
@@ -310,7 +322,8 @@
 
   /* Export again with the stored framing and the new message, without opening the window. */
   function rebuild(input, done, text) {
-    session = { input: input, file: done.original, img: done.img, st: copySt(done.st), msg: text, bm: zeros(text.length), align: done.align, touched: true, hidden: true };
+    session = { input: input, file: done.original, img: done.img, st: copySt(done.st), msg: text, bm: zeros(text.length), align: done.align, land: done.land, touched: true, hidden: true };
+    setLayout(done.land);
     var s = session;
     exportJpg(s, function (file) {
       session = null;
@@ -338,6 +351,8 @@
       "#cbfc-modal .cbfc-body{display:flex;gap:20px;padding:12px 20px 20px;align-items:flex-start}",
       "#cbfc-modal .cbfc-stage{display:block;width:320px;height:460px;max-width:100%;border-radius:8px;background:#F3EEE3;touch-action:none;cursor:grab;flex:none}",
       "#cbfc-modal .cbfc-stage:active{cursor:grabbing}",
+      "#cbfc-modal.cbfc-land .cbfc-stage{width:380px;height:280px}",
+      "#cbfc-modal .cbfc-fmt{margin:0 0 12px}",
       "#cbfc-modal .cbfc-side{flex:1;min-width:0}",
       "#cbfc-modal .cbfc-label{display:block;margin:0 0 6px;font-weight:600;color:#022849;font-size:15px}",
       "#cbfc-modal .cbfc-msg{display:block;box-sizing:border-box;position:relative;width:100%;min-height:96px;max-height:40vh;overflow-y:auto!important;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;cursor:text;background:#ffffff;font-weight:400;text-align:left;border:1px solid #C9CDD3;border-radius:6px;padding:10px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:16px;line-height:1.4;color:#022849}",
@@ -352,7 +367,7 @@
       "@media (max-width:640px){#cbfc-modal .cbfc-box .cbfc-tools{display:none}#cbfc-modal .cbfc-box .cbfc-gest{display:block;margin:0;font-size:12px;line-height:1.4;color:#333333;text-align:center}#cbfc-modal.cbfc-view .cbfc-dock .cbfc-ok2{display:block;width:100%;margin-top:8px}#cbfc-modal.cbfc-typing .cbfc-dock,#cbfc-modal.cbfc-view .cbfc-dock{display:flex;flex-direction:column;align-items:center;position:absolute;left:0;top:0;right:0;bottom:0;z-index:3;box-sizing:border-box;background:#F3EEE3;padding:8px 16px}#cbfc-modal.cbfc-typing .cbfc-msg{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden!important;pointer-events:none}#cbfc-modal .cbfc-dock .cbfc-opts{margin-top:8px;flex-wrap:nowrap;gap:6px;justify-content:center}#cbfc-modal .cbfc-dock .cbfc-opt{flex:none;padding:5px 11px;font-size:12px;min-width:0;min-height:34px}#cbfc-modal .cbfc-dock .cbfc-back{margin-top:6px;border-color:transparent;background:none;text-decoration:underline}#cbfc-modal .cbfc-side .cbfc-see{display:block;flex:none;margin:8px 0 0;padding:5px 11px;font-size:12px;min-height:34px}}",
       "#cbfc-modal .cbfc-see{display:none}",
       "#cbfc-modal .cbfc-steps{display:none}",
-      "@media (max-width:640px){#cbfc-modal.cbfc-wiz .cbfc-box{overflow:hidden}#cbfc-modal.cbfc-wiz .cbfc-head{order:0;padding:6px 16px}#cbfc-modal.cbfc-wiz .cbfc-title{font-size:16px}#cbfc-modal.cbfc-wiz .cbfc-lead,#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-head{display:none}#cbfc-modal.cbfc-wiz .cbfc-steps{display:flex;order:1;flex:none;justify-content:center;gap:4px;padding:4px 16px 0}#cbfc-modal .cbfc-step{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font-family:inherit;font-size:13px;font-weight:600;color:#6B7280;padding:6px 10px;cursor:pointer}#cbfc-modal .cbfc-step[aria-current='step']{color:#022849;border-bottom-color:#FFBF3E}#cbfc-modal.cbfc-wiz .cbfc-body{order:2;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 16px}#cbfc-modal.cbfc-wiz .cbfc-stage{flex:1 1 auto;min-height:110px;width:100%;height:auto;max-height:none;aspect-ratio:auto}#cbfc-modal.cbfc-wiz .cbfc-side{flex:none;width:100%}#cbfc-modal.cbfc-wiz .cbfc-label,#cbfc-modal.cbfc-wiz .cbfc-side .cbfc-see,#cbfc-modal.cbfc-wiz .cbfc-side .cbfc-opts,#cbfc-modal.cbfc-wiz .cbfc-boldhint,#cbfc-modal.cbfc-wiz .cbfc-gest,#cbfc-modal.cbfc-wiz .cbfc-count,#cbfc-modal.cbfc-wiz .cbfc-alt,#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-warn,#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-hint{display:none}#cbfc-modal.cbfc-wiz.cbfc-s1 .cbfc-gest{display:block}#cbfc-modal.cbfc-wiz.cbfc-s1 .cbfc-alt{display:block;margin:4px 0 0;font-size:12px}#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-count{display:block;margin:0}#cbfc-modal.cbfc-wiz .cbfc-warn,#cbfc-modal.cbfc-wiz .cbfc-hint{margin:4px 0 0;padding:6px 8px;font-size:12px}#cbfc-modal.cbfc-wiz .cbfc-msg{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden!important;pointer-events:none}#cbfc-modal.cbfc-wiz.cbfc-s2.cbfc-boxon .cbfc-msg{position:relative;width:100%;height:auto;min-height:56px;max-height:22vh;padding:8px 10px;border:1px solid #C9CDD3;opacity:1;overflow-y:auto!important;pointer-events:auto}#cbfc-modal.cbfc-wiz .cbfc-dock{display:none}#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-dock{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;position:static;order:3;flex:none;background:none;padding:0 16px 6px}#cbfc-modal.cbfc-wiz .cbfc-mini,#cbfc-modal.cbfc-wiz .cbfc-dock .cbfc-ok2{display:none}#cbfc-modal.cbfc-wiz .cbfc-dock .cbfc-opts{margin:0;width:auto}#cbfc-modal.cbfc-wiz .cbfc-dock .cbfc-back{margin:0}#cbfc-modal.cbfc-wiz .cbfc-foot{order:4;flex:none;position:static}#cbfc-modal.cbfc-wiz .cbfc-body{overflow-y:auto}#cbfc-modal.cbfc-wiz.cbfc-boxon .cbfc-steps,#cbfc-modal.cbfc-wiz.cbfc-boxon .cbfc-count{display:none}#cbfc-modal.cbfc-wiz.cbfc-boxon .cbfc-stage{min-height:80px}#cbfc-modal.cbfc-wiz.cbfc-s2.cbfc-boxon .cbfc-msg{max-height:84px}#cbfc-modal.cbfc-wiz.cbfc-short.cbfc-s2 .cbfc-steps,#cbfc-modal.cbfc-wiz.cbfc-short.cbfc-s2 .cbfc-count{display:none}#cbfc-modal.cbfc-wiz.cbfc-short .cbfc-stage{min-height:64px}#cbfc-modal.cbfc-wiz.cbfc-short.cbfc-s2.cbfc-boxon .cbfc-msg{min-height:40px;max-height:58px}#cbfc-modal.cbfc-wiz.cbfc-short .cbfc-foot{padding-top:6px;padding-bottom:6px}}",
+      "@media (max-width:640px){#cbfc-modal.cbfc-wiz .cbfc-box{overflow:hidden}#cbfc-modal.cbfc-wiz .cbfc-head{order:0;padding:6px 16px}#cbfc-modal.cbfc-wiz .cbfc-title{font-size:16px}#cbfc-modal.cbfc-wiz .cbfc-lead,#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-head{display:none}#cbfc-modal.cbfc-wiz .cbfc-steps{display:flex;order:1;flex:none;justify-content:center;gap:4px;padding:4px 16px 0}#cbfc-modal .cbfc-step{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font-family:inherit;font-size:13px;font-weight:600;color:#6B7280;padding:6px 10px;cursor:pointer}#cbfc-modal .cbfc-step[aria-current='step']{color:#022849;border-bottom-color:#FFBF3E}#cbfc-modal.cbfc-wiz .cbfc-body{order:2;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 16px}#cbfc-modal.cbfc-wiz .cbfc-stage{flex:1 1 auto;min-height:110px;width:100%;height:auto;max-height:none;aspect-ratio:auto}#cbfc-modal.cbfc-wiz .cbfc-side{flex:none;width:100%}#cbfc-modal.cbfc-wiz .cbfc-label,#cbfc-modal.cbfc-wiz .cbfc-side .cbfc-see,#cbfc-modal.cbfc-wiz .cbfc-side .cbfc-opts,#cbfc-modal.cbfc-wiz .cbfc-boldhint,#cbfc-modal.cbfc-wiz .cbfc-gest,#cbfc-modal.cbfc-wiz .cbfc-count,#cbfc-modal.cbfc-wiz .cbfc-alt,#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-warn,#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-hint{display:none}#cbfc-modal.cbfc-wiz.cbfc-s1 .cbfc-gest{display:block}#cbfc-modal.cbfc-wiz.cbfc-s1 .cbfc-alt{display:block;margin:4px 0 0;font-size:12px}#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-count{display:block;margin:0}#cbfc-modal.cbfc-wiz .cbfc-warn,#cbfc-modal.cbfc-wiz .cbfc-hint{margin:4px 0 0;padding:6px 8px;font-size:12px}#cbfc-modal.cbfc-wiz .cbfc-msg{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden!important;pointer-events:none}#cbfc-modal.cbfc-wiz.cbfc-s2.cbfc-boxon .cbfc-msg{position:relative;width:100%;height:auto;min-height:56px;max-height:22vh;padding:8px 10px;border:1px solid #C9CDD3;opacity:1;overflow-y:auto!important;pointer-events:auto}#cbfc-modal.cbfc-wiz .cbfc-dock{display:none}#cbfc-modal.cbfc-wiz.cbfc-s2 .cbfc-dock{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;position:static;order:3;flex:none;background:none;padding:0 16px 6px}#cbfc-modal.cbfc-wiz .cbfc-mini,#cbfc-modal.cbfc-wiz .cbfc-dock .cbfc-ok2{display:none}#cbfc-modal.cbfc-wiz .cbfc-dock .cbfc-opts{margin:0;width:auto}#cbfc-modal.cbfc-wiz .cbfc-dock .cbfc-back{margin:0}#cbfc-modal.cbfc-wiz .cbfc-foot{order:4;flex:none;position:static}#cbfc-modal.cbfc-wiz .cbfc-body{overflow-y:auto}#cbfc-modal.cbfc-wiz.cbfc-s1 .cbfc-side .cbfc-fmt{display:flex;flex-wrap:nowrap;justify-content:center;margin:2px 0 0}#cbfc-modal.cbfc-wiz .cbfc-fmt .cbfc-optl{flex-basis:auto;min-width:0}#cbfc-modal.cbfc-wiz .cbfc-fmt .cbfc-opt{flex:none;padding:5px 14px;min-height:34px}#cbfc-modal.cbfc-wiz.cbfc-boxon .cbfc-steps,#cbfc-modal.cbfc-wiz.cbfc-boxon .cbfc-count{display:none}#cbfc-modal.cbfc-wiz.cbfc-boxon .cbfc-stage{min-height:80px}#cbfc-modal.cbfc-wiz.cbfc-s2.cbfc-boxon .cbfc-msg{max-height:84px}#cbfc-modal.cbfc-wiz.cbfc-short.cbfc-s2 .cbfc-steps,#cbfc-modal.cbfc-wiz.cbfc-short.cbfc-s2 .cbfc-count{display:none}#cbfc-modal.cbfc-wiz.cbfc-short .cbfc-stage{min-height:64px}#cbfc-modal.cbfc-wiz.cbfc-short.cbfc-s2.cbfc-boxon .cbfc-msg{min-height:40px;max-height:58px}#cbfc-modal.cbfc-wiz.cbfc-short .cbfc-foot{padding-top:6px;padding-bottom:6px}}",
       "#cbfc-modal .cbfc-boldhint{margin:6px 0 0;font-size:12px;line-height:1.4;color:#666666}",
       "#cbfc-modal .cbfc-count{margin:4px 0 0;font-size:12px;color:#666666;text-align:right}",
       "#cbfc-modal .cbfc-opts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}",
@@ -434,6 +449,11 @@
     side.appendChild(msg);
     side.appendChild(count);
     var opts = optRow(side, T.align, 'align', ['left', 'center', 'right'], T.alignNames);
+    /* Card format: set from the photo when it is chosen; the customer can switch it here. */
+    var fmtBtns = optRow(side, T.format, 'land', [false, true], T.formatNames);
+    fmtBtns[0].parentNode.classList.add('cbfc-fmt');
+    side.insertBefore(fmtBtns[0].parentNode, side.firstChild);
+    opts = opts.concat(fmtBtns);
     var brow = el('div', 'cbfc-opts');
     brow.appendChild(el('span', 'cbfc-optl', T.bold));
     var boldBtn = el('button', 'cbfc-opt', T.boldBtn);
@@ -778,8 +798,17 @@
       b.cbfcVal = v;
       b.addEventListener('click', function () {
         if (!session) { return; }
+        var changed = session[key] !== v;
         session[key] = v;
         syncOpts();
+        /* Another card format: other layout, and the photo framed from the start in its new frame. */
+        if (key === 'land' && changed) {
+          setLayout(v);
+          ui.modal.classList.toggle('cbfc-land', v);
+          session.st = { z: 1, ox: 0, oy: 0, q: 0, a: 0 };
+          ui.zoom.value = String(zoomToSlider(1));
+          ui.rot.value = '0';
+        }
         draw();
       });
       btns.push(b);
@@ -941,11 +970,15 @@
       img: img,
       touched: !!st,
       align: look ? look.align : 'left',
+      /* A photo wider than tall gets the landscape card. */
+      land: look ? !!look.land : img.w > img.h,
       /* The shop's field is one line: when it still holds the same words, keep the card's own text
          with its line breaks. */
       msg: (look && sameText(shopText(look.msg), readShopMessage())) ? look.msg : readShopMessage(),
       st: st ? copySt(st) : { z: 1, ox: 0, oy: 0, q: 0, a: 0 }
     };
+    setLayout(session.land);
+    ui.modal.classList.toggle('cbfc-land', session.land);
     /* Bold words are kept only while the words themselves are the ones the card was made with. */
     session.bm = (look && look.bm && session.msg === look.msg) ? look.bm.slice() : zeros(session.msg.length);
     writeEditor(session.msg, session.bm);
@@ -1029,7 +1062,7 @@
     ui.ok2.disabled = true;
     ui.ok2.textContent = T.busy;
     exportJpg(s, function (file) {
-      s.input.cbfcDone = { original: s.file, img: s.img, st: copySt(s.st), msg: s.msg, bm: s.bm, align: s.align, file: file };
+      s.input.cbfcDone = { original: s.file, img: s.img, st: copySt(s.st), msg: s.msg, bm: s.bm, align: s.align, land: s.land, file: file };
       close();
       writeShopMessage(s.msg);
       passToShop(s.input, file);
@@ -1243,10 +1276,21 @@
   function lineBox(rows, size) {
     var beside = MSG.y + (rows + 1) * size * 1.3 > LOGO.y - 1;
     if (session.align === 'center') {
-      var half = beside ? MSG.x + MSG.w - CARD.w / 2 : WIN.w / 2;
-      return { x: CARD.w / 2 - half, w: half * 2 };
+      var mid = MSG.x + MSG.full / 2;
+      var half = beside ? MSG.x + MSG.w - mid : MSG.full / 2;
+      return { x: mid - half, w: half * 2 };
     }
-    return { x: MSG.x, w: beside ? MSG.w : WIN.w };
+    return { x: MSG.x, w: beside ? MSG.w : MSG.full };
+  }
+
+  /* Card layout for the photo's orientation: true = landscape. Changes the layout values in place,
+     so everything that draws or exports follows. */
+  function setLayout(land) {
+    var L = land ? LAYOUTS.l : LAYOUTS.p;
+    CARD.w = L.card[0]; CARD.h = L.card[1];
+    WIN.x = L.win[0]; WIN.y = L.win[1]; WIN.w = L.win[2]; WIN.h = L.win[3];
+    MSG.x = L.msg[0]; MSG.y = L.msg[1]; MSG.w = L.msg[2]; MSG.h = L.msg[3]; MSG.full = L.msg[4];
+    LOGO.x = L.logo[0]; LOGO.y = L.logo[1]; LOGO.s = L.logo[2];
   }
 
   /* Biggest size, from 5 mm down, at which the whole message fits the message area: the text
@@ -1302,7 +1346,8 @@
       ctx.textAlign = align;
       ctx.fillStyle = 'rgba(2,40,73,.35)';
       ctx.font = fontFor(4.2, false);
-      ctx.fillText(session.wiz ? T.tapHere : T.msgEmpty, align === 'center' ? CARD.w / 2 : (align === 'right' ? MSG.x + WIN.w : MSG.x), MSG.y + 4.2);
+      var pb = lineBox(0, 4.2);
+      ctx.fillText(session.wiz ? T.tapHere : T.msgEmpty, align === 'center' ? pb.x + pb.w / 2 : (align === 'right' ? pb.x + pb.w : pb.x), MSG.y + 4.2);
       return;
     }
     var lay = layoutText(ctx, text, session.bm || []);
@@ -1361,7 +1406,7 @@
       ctx.setLineDash([1.6, 1.2]);
       ctx.lineWidth = 0.3;
       ctx.strokeStyle = 'rgba(2,40,73,.5)';
-      ctx.strokeRect(MSG.x - 1.5, MSG.y - 1.5, WIN.w + 3, MSG.h + 3);
+      ctx.strokeRect(MSG.x - 1.5, MSG.y - 1.5, MSG.full + 3, MSG.h + 3);
       ctx.setLineDash([]);
     }
     drawLogo(ctx);
@@ -1384,7 +1429,7 @@
        its lower part (the message, the logo, the edge of the photo) across the full width, so the
        text is big enough to read. */
     if (session && session.wiz && session.step === 2) {
-      var wide = Math.min(0.96 * g.w / CARD.w, g.h / 44);
+      var wide = Math.min(0.96 * g.w / CARD.w, g.h / (CARD.h - MSG.y + 11));
       if (wide > k * 1.25) {
         return { g: g, k: wide, left: (g.w - CARD.w * wide) / 2, top: g.h - CARD.h * wide - 4 };
       }
